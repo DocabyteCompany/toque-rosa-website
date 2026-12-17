@@ -6,7 +6,7 @@ const Privacy: React.FC = () => {
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <h1 className="text-3xl md:text-4xl font-serif text-text-deep-900 mb-6">Aviso de Privacidad</h1>
         <p className="text-text-deep-700 mb-4">
-          En Punto Rosa nos comprometemos a proteger tu información personal. Este aviso describe qué datos
+          En Toque Rosa Beauty & Wellness nos comprometemos a proteger tu información personal. Este aviso describe qué datos
           recabamos, para qué los usamos, cómo los protegemos y cuáles son tus derechos.
         </p>
 
@@ -57,7 +57,7 @@ const Privacy: React.FC = () => {
           tu consentimiento, escribiéndonos por WhatsApp o a nuestro correo.
         </p>
         <ul className="list-disc ml-6 text-text-deep-700 space-y-2">
-          <li>Teléfono/WhatsApp: +52 554 918 6534</li>
+          <li>Teléfono/WhatsApp: +52 55 4918 6534</li>
           <li>Ubicación de servicio: Cocoyoc, Morelos, México</li>
         </ul>
 

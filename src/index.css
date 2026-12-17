@@ -206,3 +206,87 @@ html {
     background-position: 200% 0;
   }
 }
+
+/* Onda de agua bajo la tarjeta de opiniones que llega al frente */
+.orbit-ripple {
+  position: absolute;
+  border-radius: 50%;
+  border: 2px solid rgba(222, 150, 76, 0.9);
+  box-shadow: 0 0 22px rgba(233, 165, 165, 0.5), inset 0 0 14px rgba(236, 170, 110, 0.35);
+  pointer-events: none;
+}
+
+/* Puntos terapéuticos: respiración en reposo, gota de agua al tocar y entrada de la tarjeta */
+.tp-breathe {
+  animation: tp-breathe 3.2s ease-in-out infinite;
+}
+@keyframes tp-breathe {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(227, 153, 163, 0.45); }
+  50% { box-shadow: 0 0 0 7px rgba(227, 153, 163, 0); }
+}
+.tp-impact {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(255, 250, 245, 0.85) 0%, rgba(255, 240, 232, 0.35) 45%, transparent 70%);
+  pointer-events: none;
+}
+/* Una onda: valle sombreado por dentro, cresta de luz y valle suave por fuera */
+.tp-wave {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    transparent 52%,
+    rgba(150, 85, 70, 0.1) 58%,
+    rgba(255, 248, 240, 0.75) 63%,
+    rgba(255, 255, 255, 0.35) 66%,
+    rgba(150, 85, 70, 0.14) 69.5%,
+    transparent 72%
+  );
+  pointer-events: none;
+}
+.tp-card {
+  animation: tp-card-in 450ms cubic-bezier(0.22, 1, 0.36, 1) 350ms both;
+}
+@keyframes tp-card-in {
+  from { opacity: 0; transform: translateY(calc(-50% + 12px)) scale(0.97); }
+  to { opacity: 1; transform: translateY(-50%) scale(1); }
+}
+.tp-sheet {
+  animation: tp-sheet-in 450ms cubic-bezier(0.22, 1, 0.36, 1) 300ms both;
+}
+@keyframes tp-sheet-in {
+  from { opacity: 0; transform: translateY(40px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tp-breathe, .tp-card, .tp-sheet { animation: none; }
+}
+
+/* Botón de vidrio rosa (glassmorphism) para el pie de página */
+.glass-rosa {
+  position: relative;
+  color: #b9566a;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.55) 0%, rgba(240, 180, 190, 0.28) 55%, rgba(227, 153, 163, 0.22) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -8px 16px -10px rgba(227, 153, 163, 0.45),
+    0 10px 28px -12px rgba(200, 110, 125, 0.45);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 200ms ease, background 200ms ease;
+}
+.glass-rosa:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.65) 0%, rgba(240, 180, 190, 0.38) 55%, rgba(227, 153, 163, 0.32) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -8px 16px -10px rgba(227, 153, 163, 0.55),
+    0 14px 32px -12px rgba(200, 110, 125, 0.55);
+}
+.glass-rosa:focus-visible {
+  outline: 2px solid rgba(227, 153, 163, 0.9);
+  outline-offset: 3px;
+}
+

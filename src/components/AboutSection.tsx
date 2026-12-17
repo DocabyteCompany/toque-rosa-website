@@ -7,11 +7,11 @@ interface AboutSectionProps {
 const AboutSection: React.FC<AboutSectionProps> = ({ currentLanguage }) => {
   const content = {
     en: {
-      title: 'About Punto Rosa',
+      title: 'About Toque Rosa Beauty & Wellness',
       subtitle: 'Your wellness journey begins with me',
       story: {
         title: 'My Story',
-        description: 'Founded with a passion for wellness and relaxation, Punto Rosa has been providing exceptional massage therapy and wellness services to my clients. I believe in the power of therapeutic touch to heal, relax, and rejuvenate.'
+        description: 'Founded with a passion for wellness and relaxation, Toque Rosa Beauty & Wellness has been providing exceptional massage therapy and wellness services to my clients. I believe in the power of therapeutic touch to heal, relax, and rejuvenate.'
       },
       mission: {
         title: 'My Mission',
@@ -20,11 +20,11 @@ const AboutSection: React.FC<AboutSectionProps> = ({ currentLanguage }) => {
 
     },
     es: {
-      title: 'Sobre Punto Rosa',
+      title: 'Sobre Toque Rosa Beauty & Wellness',
       subtitle: 'Tu viaje de bienestar comienza conmigo',
       story: {
         title: 'Mi Historia',
-        description: 'Fundado con pasión por el bienestar y la relajación, Punto Rosa ha estado proporcionando servicios excepcionales de terapia de masajes y bienestar a mis clientes. Creo en el poder del toque terapéutico para sanar, relajar y rejuvenecer.'
+        description: 'Fundado con pasión por el bienestar y la relajación, Toque Rosa Beauty & Wellness ha estado proporcionando servicios excepcionales de terapia de masajes y bienestar a mis clientes. Creo en el poder del toque terapéutico para sanar, relajar y rejuvenecer.'
       },
       mission: {
         title: 'Mi Misión',

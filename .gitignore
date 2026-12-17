@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Videos originales del hero (los cuadros exportados viven en public/hero)
+inspiracion/videos/*.mp4

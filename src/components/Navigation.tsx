@@ -30,14 +30,12 @@ const Navigation: React.FC<NavigationProps> = ({
     en: [
       { id: 'home', label: 'Home' },
       { id: 'services', label: 'Services' },
-      { id: 'packages', label: 'Packages' },
       { id: 'about', label: 'About' },
       { id: 'contact', label: 'Contact' }
     ],
     es: [
       { id: 'home', label: 'Inicio' },
       { id: 'services', label: 'Servicios' },
-      { id: 'packages', label: 'Paquetes' },
       { id: 'about', label: 'Sobre Mí' },
       { id: 'contact', label: 'Contacto' }
     ]
@@ -51,7 +49,7 @@ const Navigation: React.FC<NavigationProps> = ({
           <div className="flex-shrink-0">
             <img 
               src="/imgs/nuevo_logo_toque.webp"
-              alt="Punto Rosa"
+              alt="Toque Rosa Beauty & Wellness"
               className="h-12 sm:h-14 md:h-16 w-auto cursor-pointer transition-transform duration-200 hover:scale-105"
               onClick={() => handleSectionChange('home')}
             />

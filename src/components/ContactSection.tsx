@@ -1,153 +1,116 @@
 import React, { useState } from 'react';
-import { Calendar, Clock, User, Phone, Mail, MessageCircle, Facebook, Instagram, ChevronDown, ChevronUp } from 'lucide-react';
+import { Calendar, Clock, User, Phone, MapPin, CreditCard, MessageCircle, Facebook, Instagram, ChevronDown, ChevronUp } from 'lucide-react';
 import { Button } from './ui/button';
+import { services, categories, whatsappUrl, priceText, WHATSAPP_NUMBER, PHONE_DISPLAY, type Lang } from '@/data/services';
 
 interface ContactSectionProps {
   currentLanguage: string;
 }
 
 const ContactSection: React.FC<ContactSectionProps> = ({ currentLanguage }) => {
+  const lang = (currentLanguage === 'en' ? 'en' : 'es') as Lang;
   const [selectedService, setSelectedService] = useState('');
-  const [selectedDate, setSelectedDate] = useState('');
-  const [selectedTime, setSelectedTime] = useState('');
-  const [formData, setFormData] = useState({
-    name: '',
-    phone: '',
-    email: '',
-    notes: ''
-  });
+  const [preferredTime, setPreferredTime] = useState('');
+  const [location, setLocation] = useState<'cabin' | 'home' | ''>('');
+  const [formData, setFormData] = useState({ name: '', notes: '' });
   const [activeSection, setActiveSection] = useState<string | null>(null);
 
   const content = {
     en: {
-      title: "Contact Me",
+      title: "Contact Us",
       subtitle: "Book your appointment or reach out through your preferred channel",
       formTitle: "Book Your Appointment",
-      formSubtitle: "Select your preferred service, date and time",
-      service: "Select Service",
-      date: "Select Date",
-      time: "Select Time",
+      formSubtitle: "Tell us what you need and we'll confirm availability on WhatsApp",
+      preferredTime: "Preferred day and time",
+      preferredTimePlaceholder: "E.g. Saturday morning",
+      where: "In clinic or at home?",
+      cabin: "In clinic",
+      home: "At home",
       personalInfo: "Personal Information",
       name: "Full Name",
-      phone: "Phone Number",
-      email: "Email Address",
       notes: "Additional Notes (Optional)",
-      bookNow: "Book Appointment",
-      whatsappBooking: "Book via WhatsApp",
+      bookNow: "Send request on WhatsApp",
+      whatsappBooking: "Just message on WhatsApp",
       contactInfo: "Contact Information",
-      phoneNumber: "(55) 49186534",
-      hours: "Monday to Sunday",
+      hours: "Monday to Sunday, by appointment",
+      location: "Cocoyoc",
       homeService: "Home service available",
-      otherServices: "Other services: vitamin serums at home or in clinic",
-      serviceSelection: "Service Selection",
-      dateTimeSelection: "Date & Time Selection",
+      payment: "Payment: cash, bank transfer and card. Invoices are not issued.",
+      serviceSelection: "Service",
+      dateTimeSelection: "Day, time and place",
       personalInformation: "Personal Information",
-      socialTitle: "Follow Me",
-      socialSubtitle: "Stay updated with my latest news and promotions",
+      required: "Please choose a service and enter your name",
+      socialTitle: "Follow Us",
+      socialSubtitle: "Stay updated with our latest news and promotions",
       followInstagram: "Follow on Instagram",
       followFacebook: "Follow on Facebook",
       instagramDesc: "Client results and tips",
-      facebookDesc: "See my latest treatments"
+      facebookDesc: "See our latest treatments"
     },
     es: {
-      title: "Contáctame",
+      title: "Contáctanos",
       subtitle: "Agenda tu cita o comunícate a través de tu canal preferido",
       formTitle: "Agenda Tu Cita",
-      formSubtitle: "Selecciona tu servicio, fecha y hora preferida",
-      service: "Seleccionar Servicio",
-      date: "Seleccionar Fecha",
-      time: "Seleccionar Hora",
+      formSubtitle: "Cuéntanos qué necesitas y te confirmamos disponibilidad por WhatsApp",
+      preferredTime: "Día y hora de preferencia",
+      preferredTimePlaceholder: "Ej. sábado por la mañana",
+      where: "¿En cabina o a domicilio?",
+      cabin: "En cabina",
+      home: "A domicilio",
       personalInfo: "Información Personal",
       name: "Nombre Completo",
-      phone: "Número de Teléfono",
-      email: "Correo Electrónico",
       notes: "Notas Adicionales (Opcional)",
-      bookNow: "Agendar Cita",
-      whatsappBooking: "Agendar por WhatsApp",
+      bookNow: "Enviar solicitud por WhatsApp",
+      whatsappBooking: "Solo escribir por WhatsApp",
       contactInfo: "Información de Contacto",
-      phoneNumber: "(55) 49186534",
-      hours: "Lunes a Domingo",
+      hours: "Lunes a domingo, previa cita",
+      location: "Cocoyoc",
       homeService: "Servicio a domicilio disponible",
-      otherServices: "Otros servicios: sueros vitaminados a domicilio o en cabina",
-      serviceSelection: "Selección de Servicio",
-      dateTimeSelection: "Fecha y Hora",
+      payment: "Pago: efectivo, transferencia y tarjeta. No se emite factura.",
+      serviceSelection: "Servicio",
+      dateTimeSelection: "Día, hora y lugar",
       personalInformation: "Información Personal",
-      socialTitle: "Sígueme",
-      socialSubtitle: "Mantente actualizado con mis últimas noticias y promociones",
+      required: "Por favor elige un servicio y escribe tu nombre",
+      socialTitle: "Síguenos",
+      socialSubtitle: "Mantente al día con nuestras novedades y promociones",
       followInstagram: "Seguir en Instagram",
       followFacebook: "Seguir en Facebook",
       instagramDesc: "Resultados de clientes y consejos",
-      facebookDesc: "Ve mis últimos tratamientos"
+      facebookDesc: "Ve nuestros últimos tratamientos"
     }
   };
 
-  const services = [
-    { id: 'harmony', name: currentLanguage === 'es' ? 'Masaje Harmony' : 'Harmony Massage', duration: '60 min', price: '$500' },
-    { id: 'myofascial', name: currentLanguage === 'es' ? 'Masaje de liberación miofascial' : 'Myofascial Release Massage', duration: '60 min', price: '$500' },
-    { id: 'mixed', name: currentLanguage === 'es' ? 'Masaje mixto' : 'Mixed Massage', duration: '60 min', price: '$550' },
-    { id: 'lymphatic', name: currentLanguage === 'es' ? 'Drenaje linfático manual' : 'Manual Lymphatic Drainage', duration: '60 min', price: '$500' },
-    { id: 'sports', name: currentLanguage === 'es' ? 'Masaje deportivo' : 'Sports Massage', duration: '60 min', price: '$500' },
-    { id: 'pressotherapy', name: currentLanguage === 'es' ? 'Presoterapia' : 'Pressotherapy', duration: '45 min', price: '$550' },
-    { id: 'passive', name: currentLanguage === 'es' ? 'Gimnasia pasiva' : 'Passive Gymnastics', duration: '30 min', price: '$550' },
-    { id: 'cavitation', name: currentLanguage === 'es' ? 'Cavitación' : 'Cavitation', duration: '30 min', price: '$400' },
-    { id: 'serum', name: currentLanguage === 'es' ? 'Suero vitaminado' : 'Vitamin Serum', duration: '60 min', price: '$1,200' }
-  ];
-
-  const timeSlots = ['9:00 AM', '10:30 AM', '12:00 PM', '2:00 PM', '3:30 PM', '5:00 PM'];
-
-  const currentContent = content[currentLanguage as keyof typeof content];
-
-  const generateDateOptions = () => {
-    const dates = [];
-    const today = new Date();
-    for (let i = 1; i <= 30; i++) {
-      const date = new Date(today);
-      date.setDate(today.getDate() + i);
-      dates.push(date.toISOString().split('T')[0]);
-    }
-    return dates;
-  };
+  const currentContent = content[lang];
 
   const toggleSection = (section: string) => {
     setActiveSection(activeSection === section ? null : section);
   };
 
   const handleBooking = () => {
-    if (!selectedService || !selectedDate || !selectedTime || !formData.name || !formData.phone) {
-      alert(currentLanguage === 'es' ? 'Por favor completa todos los campos requeridos' : 'Please fill in all required fields');
+    if (!selectedService || !formData.name.trim()) {
+      alert(currentContent.required);
       return;
     }
+    const service = services.find(s => s.id === selectedService);
+    const where = location === 'cabin' ? currentContent.cabin : location === 'home' ? currentContent.home : '';
+    const message = lang === 'es'
+      ? `Hola, quiero agendar una cita 🌸
 
-    const selectedServiceData = services.find(s => s.id === selectedService);
-    const message = currentLanguage === 'es' 
-      ? `Hola! Quiero agendar una cita:
-Servicio: ${selectedServiceData?.name}
-Fecha: ${selectedDate}
-Hora: ${selectedTime}
 Nombre: ${formData.name}
-Teléfono: ${formData.phone}
-Email: ${formData.email}
-Notas: ${formData.notes}`
-      : `Hello! I want to book an appointment:
-Service: ${selectedServiceData?.name}
-Date: ${selectedDate}
-Time: ${selectedTime}
-Name: ${formData.name}
-Phone: ${formData.phone}
-Email: ${formData.email}
-Notes: ${formData.notes}`;
+Servicio que me interesa: ${service?.name.es ?? ''}
+Día y hora de preferencia: ${preferredTime}
+¿En cabina o a domicilio? ${where}${formData.notes ? `\nNotas: ${formData.notes}` : ''}`
+      : `Hi, I'd like to book an appointment 🌸
 
-    const whatsappUrl = `https://wa.me/5549186534?text=${encodeURIComponent(message)}`;
-    window.open(whatsappUrl, '_blank');
+Name: ${formData.name}
+Service I'm interested in: ${service?.name.en ?? ''}
+Preferred day and time: ${preferredTime}
+In clinic or at home? ${where}${formData.notes ? `\nNotes: ${formData.notes}` : ''}`;
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
   };
 
   const handleWhatsAppBooking = () => {
-    const message = currentLanguage === 'es'
-      ? 'Hola! Me gustaría agendar una cita para un masaje. ¿Podrían ayudarme con la disponibilidad?'
-      : 'Hello! I would like to book a massage appointment. Could you help me with availability?';
-    
-    const whatsappUrl = `https://wa.me/5549186534?text=${encodeURIComponent(message)}`;
-    window.open(whatsappUrl, '_blank');
+    window.open(whatsappUrl(lang), '_blank', 'noopener,noreferrer');
   };
 
   return (
@@ -188,32 +151,39 @@ Notes: ${formData.notes}`;
                   </button>
                   {activeSection === 'service' && (
                     <div className="p-4 border-t border-neutral-warm-200">
-                      <div className="space-y-2 max-h-48 overflow-y-auto">
-                        {services.map((service) => (
-                          <label
-                            key={service.id}
-                            className={`block p-4 border rounded-lg cursor-pointer transition-all duration-200 ${
-                              selectedService === service.id
-                                ? 'border-punto-rosa-500 bg-punto-rosa-50'
-                                : 'border-neutral-warm-200 hover:border-punto-rosa-300'
-                            }`}
-                          >
-                            <input
-                              type="radio"
-                              name="service"
-                              value={service.id}
-                              checked={selectedService === service.id}
-                              onChange={(e) => setSelectedService(e.target.value)}
-                              className="sr-only"
-                            />
-                            <div className="flex justify-between items-center">
-                              <div>
-                                <h4 className="font-medium text-text-deep-800">{service.name}</h4>
-                                <p className="text-sm text-text-deep-600">{service.duration}</p>
-                              </div>
-                              <span className="font-medium text-punto-rosa-600">{service.price}</span>
+                      <div className="space-y-4 max-h-72 overflow-y-auto pr-1">
+                        {categories.map((cat) => (
+                          <div key={cat.id}>
+                            <p className="text-xs font-semibold uppercase tracking-wide text-text-deep-500 mb-2">{cat.name[lang]}</p>
+                            <div className="space-y-2">
+                              {services.filter((s) => s.category === cat.id).map((service) => (
+                                <label
+                                  key={service.id}
+                                  className={`block p-3 border rounded-lg cursor-pointer transition-all duration-200 ${
+                                    selectedService === service.id
+                                      ? 'border-punto-rosa-500 bg-punto-rosa-50'
+                                      : 'border-neutral-warm-200 hover:border-punto-rosa-300'
+                                  }`}
+                                >
+                                  <input
+                                    type="radio"
+                                    name="service"
+                                    value={service.id}
+                                    checked={selectedService === service.id}
+                                    onChange={(e) => setSelectedService(e.target.value)}
+                                    className="sr-only"
+                                  />
+                                  <div className="flex justify-between items-center gap-3">
+                                    <div>
+                                      <h4 className="font-medium text-text-deep-800">{service.name[lang]}</h4>
+                                      <p className="text-sm text-text-deep-600">{service.duration[lang]}</p>
+                                    </div>
+                                    <span className="font-medium text-punto-rosa-600 text-sm text-right">{priceText(service, lang)}</span>
+                                  </div>
+                                </label>
+                              ))}
                             </div>
-                          </label>
+                          </div>
                         ))}
                       </div>
                     </div>
@@ -231,43 +201,38 @@ Notes: ${formData.notes}`;
                   </button>
                   {activeSection === 'datetime' && (
                     <div className="p-4 border-t border-neutral-warm-200">
-                      <div className="grid md:grid-cols-2 gap-4">
+                      <div className="space-y-4">
                         <div>
-                          <label className="block text-sm font-medium text-text-deep-800 mb-3">
-                            <Calendar className="w-4 h-4 inline mr-2" />
-                            {currentContent.date}
+                          <label htmlFor="preferred-time" className="block text-sm font-medium text-text-deep-800 mb-2">
+                            <Clock className="w-4 h-4 inline mr-2" />
+                            {currentContent.preferredTime}
                           </label>
-                          <select
-                            value={selectedDate}
-                            onChange={(e) => setSelectedDate(e.target.value)}
+                          <input
+                            id="preferred-time"
+                            type="text"
+                            placeholder={currentContent.preferredTimePlaceholder}
+                            value={preferredTime}
+                            onChange={(e) => setPreferredTime(e.target.value)}
                             className="w-full p-3 border border-neutral-warm-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-punto-rosa-500/50"
-                          >
-                            <option value="">{currentContent.date}</option>
-                            {generateDateOptions().map((date) => (
-                              <option key={date} value={date}>
-                                {new Date(date).toLocaleDateString()}
-                              </option>
-                            ))}
-                          </select>
+                          />
                         </div>
 
                         <div>
-                          <label className="block text-sm font-medium text-text-deep-800 mb-3">
-                            <Clock className="w-4 h-4 inline mr-2" />
-                            {currentContent.time}
-                          </label>
+                          <p className="block text-sm font-medium text-text-deep-800 mb-2">{currentContent.where}</p>
                           <div className="grid grid-cols-2 gap-2">
-                            {timeSlots.map((time) => (
+                            {(['cabin', 'home'] as const).map((opt) => (
                               <button
-                                key={time}
-                                onClick={() => setSelectedTime(time)}
+                                key={opt}
+                                type="button"
+                                aria-pressed={location === opt}
+                                onClick={() => setLocation(opt)}
                                 className={`p-3 text-sm border rounded-lg transition-all duration-200 ${
-                                  selectedTime === time
+                                  location === opt
                                     ? 'border-punto-rosa-500 bg-punto-rosa-500 text-white'
                                     : 'border-neutral-warm-200 hover:border-punto-rosa-300'
                                 }`}
                               >
-                                {time}
+                                {opt === 'cabin' ? currentContent.cabin : currentContent.home}
                               </button>
                             ))}
                           </div>
@@ -289,29 +254,12 @@ Notes: ${formData.notes}`;
                   {activeSection === 'personal' && (
                     <div className="p-4 border-t border-neutral-warm-200">
                       <div className="space-y-4">
-                        <div className="grid md:grid-cols-2 gap-4">
-                          <input
-                            type="text"
-                            placeholder={currentContent.name}
-                            value={formData.name}
-                            onChange={(e) => setFormData({...formData, name: e.target.value})}
-                            className="w-full p-3 border border-neutral-warm-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-punto-rosa-500/50"
-                          />
-
-                          <input
-                            type="tel"
-                            placeholder={currentContent.phone}
-                            value={formData.phone}
-                            onChange={(e) => setFormData({...formData, phone: e.target.value})}
-                            className="w-full p-3 border border-neutral-warm-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-punto-rosa-500/50"
-                          />
-                        </div>
-
                         <input
-                          type="email"
-                          placeholder={currentContent.email}
-                          value={formData.email}
-                          onChange={(e) => setFormData({...formData, email: e.target.value})}
+                          type="text"
+                          placeholder={currentContent.name}
+                          aria-label={currentContent.name}
+                          value={formData.name}
+                          onChange={(e) => setFormData({...formData, name: e.target.value})}
                           className="w-full p-3 border border-neutral-warm-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-punto-rosa-500/50"
                         />
 
@@ -365,18 +313,24 @@ Notes: ${formData.notes}`;
                 <div className="flex items-center">
                   <Phone className="w-5 h-5 text-punto-rosa-500 mr-3" />
                   <div>
-                    <p className="font-medium text-text-deep-800">{currentContent.phoneNumber}</p>
+                    <p className="font-medium text-text-deep-800">{PHONE_DISPLAY}</p>
                     <p className="text-sm text-text-deep-600">{currentContent.hours}</p>
                   </div>
                 </div>
-                
+
+                <div className="flex items-center">
+                  <MapPin className="w-5 h-5 text-punto-rosa-500 mr-3" />
+                  <p className="text-sm text-text-deep-600">{currentContent.location}</p>
+                </div>
+
                 <div className="flex items-center">
                   <User className="w-5 h-5 text-spa-green-500 mr-3" />
                   <p className="text-sm text-text-deep-600">{currentContent.homeService}</p>
                 </div>
-                
-                <div className="pt-4 border-t border-neutral-warm-200">
-                  <p className="text-sm text-text-deep-600">{currentContent.otherServices}</p>
+
+                <div className="flex items-center">
+                  <CreditCard className="w-5 h-5 text-spa-green-500 mr-3" />
+                  <p className="text-sm text-text-deep-600">{currentContent.payment}</p>
                 </div>
               </div>
             </div>

@@ -93,7 +93,7 @@ const CTASection: React.FC<CTASectionProps> = ({
                 }
               </p>
               <button
-                onClick={onBookService}
+                onClick={() => onBookService()}
                 className="w-full text-white px-8 py-4 rounded-full font-medium transition-all duration-300 flex items-center justify-center shadow-lg hover:shadow-xl transform hover:scale-105 group"
                 style={{
                   background: 'linear-gradient(90deg, hsla(0, 87%, 79%, 1) 0%, hsla(6, 77%, 85%, 1) 100%)',
