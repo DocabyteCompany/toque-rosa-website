@@ -132,33 +132,69 @@ const HeroScroll: React.FC<HeroScrollProps> = ({ currentLanguage, onBook }) => {
     const frames: (HTMLImageElement | null)[] = new Array(FRAME_COUNT).fill(null);
     let cancelled = false;
     let frame = 0;
+    // Avance mostrado: sigue al scroll con un poco de inercia para que el video corra suave
+    // aunque la rueda del mouse avance a saltos.
+    let shownP = -1;
+    let shown = 0; // fracción del video que se está mostrando
+    let lastT = 0;
     let lastDrawn = -1;
     let ready = false;
 
     const src = (i: number) => frameUrl(dir, i);
+    const requested = new Uint8Array(FRAME_COUNT);
     const load = (i: number) =>
       new Promise<void>((resolve) => {
         const img = new Image();
         img.decoding = 'async';
         img.onload = () => {
-          frames[i] = img;
-          resolve();
+          // Decodificar antes de usarlo, para que dibujarlo durante el scroll no trabe la página.
+          img
+            .decode()
+            .catch(() => undefined)
+            .then(() => {
+              frames[i] = img;
+              // Si llegó un cuadro más cercano al que toca mostrar, redibujar.
+              lastDrawn = -1;
+              schedule();
+              resolve();
+            });
         };
         img.onerror = () => resolve();
         img.src = src(i);
       });
 
-    // Primero el cuadro inicial; luego el resto en orden, en grupos pequeños.
-    (async () => {
-      await load(0);
-      if (cancelled) return;
-      schedule();
-      for (let i = 1; i < FRAME_COUNT && !cancelled; i += 6) {
-        await Promise.all(Array.from({ length: Math.min(6, FRAME_COUNT - i) }, (_, k) => load(i + k)));
-        lastDrawn = -1; // redibujar si llegó el cuadro que hacía falta
-        schedule();
+    // Orden de carga de grueso a fino: primero un cuadro de cada 32, luego de cada 16, 8, 4, 2 y 1.
+    // Así todo el recorrido tiene cuadros desde muy pronto y nunca hay que saltar lejos.
+    const order: number[] = [];
+    for (const step of [32, 16, 8, 4, 2, 1]) {
+      for (let i = 0; i < FRAME_COUNT; i += step) if (!order.includes(i)) order.push(i);
+    }
+    if (!order.includes(FRAME_COUNT - 1)) order.splice(1, 0, FRAME_COUNT - 1);
+    let cursor = 0;
+
+    // Siguiente cuadro a pedir: primero los que vienen justo delante de donde va el usuario.
+    const nextFrame = () => {
+      const here = Math.round(shown * (FRAME_COUNT - 1));
+      for (const step of [2, 1]) {
+        for (let i = here; i <= Math.min(FRAME_COUNT - 1, here + 36); i += step) if (!requested[i]) return i;
       }
-    })();
+      while (cursor < order.length && requested[order[cursor]]) cursor++;
+      return cursor < order.length ? order[cursor] : -1;
+    };
+
+    const worker = async () => {
+      for (let i = nextFrame(); i !== -1 && !cancelled; i = nextFrame()) {
+        requested[i] = 1;
+        await load(i);
+      }
+    };
+
+    // Primero el cuadro inicial; luego varias descargas a la vez.
+    requested[0] = 1;
+    load(0).then(() => {
+      if (cancelled) return;
+      for (let k = 0; k < 6; k++) worker();
+    });
 
     const resize = () => {
       const w = sticky.clientWidth;
@@ -183,10 +219,19 @@ const HeroScroll: React.FC<HeroScrollProps> = ({ currentLanguage, onBook }) => {
       frame = 0;
       const rect = section.getBoundingClientRect();
       const travel = rect.height - window.innerHeight;
-      const p = travel > 0 ? clamp(-rect.top / travel) : 0;
+      const target = travel > 0 ? clamp(-rect.top / travel) : 0;
+      const now = performance.now();
+      const dt = lastT ? Math.min(64, now - lastT) : 16;
+      lastT = now;
+      // Acercarse al scroll real ~12 % cada 16 ms (alcanza el 90 % en unos 300 ms).
+      if (shownP < 0 || Math.abs(target - shownP) < 0.0004) shownP = target;
+      else shownP += (target - shownP) * (1 - Math.pow(0.88, dt / 16));
+      const p = shownP;
+      const settling = shownP !== target;
 
       // Video
       const v = scrollToVideo(clamp(p / VIDEO_END));
+      shown = v;
       const index = Math.round(v * (FRAME_COUNT - 1));
       if (index !== lastDrawn) {
         draw(index);
@@ -236,6 +281,9 @@ const HeroScroll: React.FC<HeroScrollProps> = ({ currentLanguage, onBook }) => {
         copyRef.current.style.opacity = String(o);
         copyRef.current.style.transform = `translateY(${(1 - o) * -12}px)`;
       }
+
+      if (settling) schedule();
+      else lastT = 0;
     };
 
     function schedule() {
@@ -314,7 +362,7 @@ const HeroScroll: React.FC<HeroScrollProps> = ({ currentLanguage, onBook }) => {
   }
 
   return (
-    <section id="hero-scroll" ref={sectionRef} className="relative" style={{ height: '360vh' }}>
+    <section id="hero-scroll" ref={sectionRef} className="relative" style={{ height: '400vh' }}>
       <div ref={stickyRef} className="sticky top-0 h-screen overflow-hidden bg-[#f6ece3]">
         <canvas ref={canvasRef} className="absolute inset-0" aria-hidden="true" />
         {/* Velo suave arriba para que el texto se lea sobre cualquier cuadro */}
