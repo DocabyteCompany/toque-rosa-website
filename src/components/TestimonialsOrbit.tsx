@@ -172,12 +172,23 @@ const TestimonialsOrbit: React.FC<TestimonialsOrbitProps> = ({ testimonials, cur
       className="bg-white rounded-[1.5em] border border-punto-rosa-200 p-[1.1em] sm:p-[1.6em] shadow-[0_24px_60px_-28px_rgba(214,128,142,0.55)] flex flex-col sm:flex-row gap-[0.9em] sm:gap-[1.4em]"
       style={{ fontSize: 'clamp(13px, 3.1cqi, 19px)' }}
     >
-      <img
-        src={t.src}
-        alt={t.name}
-        loading="lazy"
-        className="w-full sm:w-[7.5em] h-[7.5em] rounded-[1em] object-cover object-top flex-shrink-0"
-      />
+      {/* En celular la foto se ve completa (son verticales): la imagen entera al centro y, detrás,
+          la misma foto difuminada para llenar los lados. En pantallas grandes, miniatura cuadrada. */}
+      <div className="relative w-full sm:w-[7.5em] h-[12em] sm:h-[7.5em] rounded-[1em] overflow-hidden flex-shrink-0 bg-punto-rosa-50">
+        <img
+          src={t.src}
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          className="sm:hidden absolute inset-0 h-full w-full object-cover scale-110 blur-xl opacity-70"
+        />
+        <img
+          src={t.src}
+          alt={t.name}
+          loading="lazy"
+          className="relative h-full w-full object-contain sm:object-cover sm:object-top"
+        />
+      </div>
       <div className="flex flex-col min-w-0">
         <Quote className="w-[1.2em] h-[1.2em] text-punto-rosa-400 mb-[0.5em] flex-shrink-0" aria-hidden="true" />
         <blockquote className="leading-snug sm:leading-relaxed text-text-deep-700">
